@@ -72,9 +72,11 @@ def enrich_books_data(input_csv='books.csv', output_xml='books.xml'):
     df["time_period"] = ''
     
     total_books = len(df)
+    print(f"[INFO] Found {total_books} books to process\n")
     
     # Process each book
     for index, row in df.iterrows():
+        print(f"{'='*60}")  # Separator
         print(f"\n[INFO] Processing book {index + 1}/{total_books}")
         
         missing_data = get_missing_data(row["title"], row["author"])
@@ -92,12 +94,20 @@ def enrich_books_data(input_csv='books.csv', output_xml='books.xml'):
             
             if missing_data["time_period"]:
                 df.at[index, 'time_period'] = ', '.join(missing_data["time_period"][:3])
+            
+            print(f"[SUCCESS] Data enriched for: {row['title']}")
+            
+        else:
+            print(f"[SKIP] No additional data found")
         
         # Rate limiting
         if index < total_books - 1:
             time_module.sleep(1)
+        
+        print()
     
     # Save to XML
+    print(f"{'='*60}")
     print(f"\n[INFO] Saving results to {output_xml}...")
     df.to_xml(
         output_xml,
@@ -109,8 +119,4 @@ def enrich_books_data(input_csv='books.csv', output_xml='books.xml'):
     )
     
     print(f"[SUCCESS] Done! Results saved to {output_xml}")
-
-
-if __name__ == "__main__":
-    enrich_books_data()
-    print("[SUCCESS] Done! Results saved to books.xml")
+    print(f"[INFO] Processed {total_books} books")
