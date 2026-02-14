@@ -18,7 +18,7 @@ A Python script that enriches a CSV file containing basic book information with 
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/book-data-enricher.git
+git clone https://github.com/ivanadjuricic/book-data-enricher.git
 cd book-data-enricher
 ```
 
@@ -103,7 +103,7 @@ MIT License - feel free to use this project for learning!
 
 ## Author
 
-Your Name - [GitHub](https://github.com/yourusername)
+Ivana Đuričić - [GitHub](https://github.com/ivanadjuricic)
 ```
 
 ---
