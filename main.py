@@ -20,7 +20,24 @@ def get_missing_data(title, author):
         
         print(f"[DEBUG] API URL: {response.url}")
         
-        return data
+        if "error" in data:
+            print(f"[ERROR] API returned error: {data['error']}")
+            return None
+        
+        # PARSIRANJE JSON ODGOVORA
+        if data.get("num_found", 0) > 0:
+            first_book = data["docs"][0]
+            
+            # Extract fields with defaults
+            return {
+                "first_sentence": first_book.get("first_sentence", []),
+                "subject": first_book.get("subject", []),
+                "place": first_book.get("place", []),
+                "time_period": first_book.get("time", [])
+            }
+        else:
+            print(f"[WARNING] Book not found: {title}")
+            return None
     
     except requests.exceptions.ConnectionError:
         print("[ERROR] Cannot connect to server.")
