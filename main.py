@@ -1,5 +1,6 @@
 import requests
 import pandas as pd
+import time as time_module # Renamed to avoid shadowing
 
 def get_missing_data(title, author):
     """
@@ -24,7 +25,7 @@ def get_missing_data(title, author):
             print(f"[ERROR] API returned error: {data['error']}")
             return None
         
-        # PARSIRANJE JSON ODGOVORA
+        # PARSING JSON RESPONSE
         if data.get("num_found", 0) > 0:
             first_book = data["docs"][0]
             
@@ -52,9 +53,64 @@ def get_missing_data(title, author):
         print(f"[ERROR] Unexpected error: {e}")
         return None
 
-# Test
-if __name__ == "__main__":
+# Test error handling
+"""if __name__ == "__main__":
     result = get_missing_data("1984", "George Orwell")
     if result:
-        print("Success!")
+        print("Success!")"""
+        
+ # CSV AND XML LOGIC
+def enrich_books_data(input_csv='books.csv', output_xml='books.xml'):
+    """Read CSV, enrich data, save to XML."""
+    print(f"[INFO] Reading {input_csv}...")
+    df = pd.read_csv(input_csv)
+    
+    # Add new columns
+    df["first_sentence"] = ''
+    df["subject"] = ''
+    df["place"] = ''
+    df["time_period"] = ''
+    
+    total_books = len(df)
+    
+    # Process each book
+    for index, row in df.iterrows():
+        print(f"\n[INFO] Processing book {index + 1}/{total_books}")
+        
+        missing_data = get_missing_data(row["title"], row["author"])
+        
+        if missing_data:
+            # Join lists into comma-separated strings
+            if missing_data["first_sentence"]:
+                df.at[index, 'first_sentence'] = ', '.join(missing_data["first_sentence"])
+            
+            if missing_data["subject"]:
+                df.at[index, 'subject'] = ', '.join(missing_data["subject"][:5])
+            
+            if missing_data["place"]:
+                df.at[index, 'place'] = ', '.join(missing_data["place"][:3])
+            
+            if missing_data["time_period"]:
+                df.at[index, 'time_period'] = ', '.join(missing_data["time_period"][:3])
+        
+        # Rate limiting
+        if index < total_books - 1:
+            time_module.sleep(1)
+    
+    # Save to XML
+    print(f"\n[INFO] Saving results to {output_xml}...")
+    df.to_xml(
+        output_xml,
+        parser="etree",
+        root_name='library',
+        row_name='book',
+        index=False,
+        attr_cols=['id'] if 'id' in df.columns else None
+    )
+    
+    print(f"[SUCCESS] Done! Results saved to {output_xml}")
 
+
+if __name__ == "__main__":
+    enrich_books_data()
+    print("[SUCCESS] Done! Results saved to books.xml")
