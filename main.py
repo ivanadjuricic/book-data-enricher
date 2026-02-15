@@ -109,14 +109,21 @@ def enrich_books_data(input_csv='books.csv', output_xml='books.xml'):
     # Save to XML
     print(f"{'='*60}")
     print(f"\n[INFO] Saving results to {output_xml}...")
+    
     df.to_xml(
         output_xml,
-        parser="etree",
-        root_name='library',
-        row_name='book',
-        index=False,
-        attr_cols=['id'] if 'id' in df.columns else None
+        parser="etree", # XML parser (standard)
+        root_name='library', # <library> - maintag
+        row_name='book', # <book> - tag for every row
+        index=False, # without pandas index
+        attr_cols=['id'], #  attributes
+        elem_cols=['title', 'author', 'published', 'genre', # these columns are going to be the ELEMENTS in <book>
+                   'first_sentence', 'subject', 'place', 'time_period']
     )
     
     print(f"[SUCCESS] Done! Results saved to {output_xml}")
     print(f"[INFO] Processed {total_books} books")
+
+
+if __name__ == "__main__":
+    enrich_books_data()
